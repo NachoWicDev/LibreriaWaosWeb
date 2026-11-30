@@ -61,6 +61,10 @@
                                     <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
                                     <p:resetInput target=":forma-modal:libro-ventana"/>
                                 </p:commandButton>
+                                <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
+                                                 oncomplete="PF('eliminarLibroVentana').show()">
+                                    <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                </p:commandButton>
                             </p:column>
                         </p:dataTable>
                     </div>
@@ -99,6 +103,11 @@
                             <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
+                    <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300" message="¡Eliminar el Libro?" header="Confirmar" severity="warn">
+                        <p:commandButton value="Sí" icon="pi pi-check" process="@this"
+                                         actionListener="#{indexControlador.eliminarLibro}" oncomplete="PF('eliminarLibroVentana').hide()"/>
+                        <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times" onclick="PF('eliminarLibroVentana').hide"/>
+                    </p:confirmDialog>
                 </h:form>
             </div>
         </h:body>

@@ -14,6 +14,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Data;
 import lombok.ToString;
+import org.primefaces.PrimeFaces;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,12 +52,13 @@ public class IndexControlador implements Serializable {
     }
 
     public void agregarLibro() {
+        logger.info("Iniciando método agregarLibro() desde la web...");
         this.libroSeleccionado = new Libro();
         this.idAutorSeleccionado = null;
     }
 
     public void guardarLibro() {
-        logger.info("Iniciando método guardarLibro desde la web...");
+        logger.info("Iniciando método guardarLibro() desde la web...");
         try {
             // 1. Buscar el autor completo a partir del ID que llegó de la vista.
             if (idAutorSeleccionado != null) {
@@ -88,5 +90,22 @@ public class IndexControlador implements Serializable {
             // Si hay error, el mensaje de error se muestra en el growl.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage()));
         }
+    }
+
+    public void eliminarLibro() {
+        logger.info("Iniciando método eliminarLibro() desde la web...");
+        // 1. Avisar por consola que se va a eliminar un cliente.
+        logger.info("Libro a Eliminar: " + this.libroSeleccionado);
+
+        // 2. Eliminar cliente de la BD.
+        this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
+
+        // 3. Eliminar el registro de la lista de libros.
+        this.libros.remove(this.libroSeleccionado);
+
+        // 4. Limpiar el formulario
+        this.libroSeleccionado = null;
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro eliminado"));
+        PrimeFaces.current().ajax().update("forma-libros:mensajes", "forma-libros:libros-tabla");
     }
 }
