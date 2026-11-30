@@ -55,6 +55,13 @@
                             <p:column headerText="Existencias">
                                 <h:outputText value="#{libro.existencias}"/>
                             </p:column>
+                            <p:column>
+                                <p:commandButton value="Editar" icon="pi pi-pencil" update=":forma-modal:libro-ventana" process="@this"
+                                                 oncomplete="PF('ventanaModalLibro').show()" class="ui-button.primary" style="margin-right: .5rem">
+                                    <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                    <p:resetInput target=":forma-modal:libro-ventana"/>
+                                </p:commandButton>
+                            </p:column>
                         </p:dataTable>
                     </div>
                 </h:form>

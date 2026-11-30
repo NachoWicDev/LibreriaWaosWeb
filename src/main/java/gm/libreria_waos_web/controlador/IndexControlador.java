@@ -66,9 +66,13 @@ public class IndexControlador implements Serializable {
 
             // 2. Valida si el libro es nuevo para guardarlo, si ya existe, lo modifica.
             if (this.libroSeleccionado.getId() == null) {
+                // Guarda el libro en la BD.
                 this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro Agregado"));
             } else {
-                // Modificar libro, WIP.
+                // Edita libro existente en la BD.
+                this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro Actualizado"));
             }
 
             // 2. Recargar tabla en la web.
