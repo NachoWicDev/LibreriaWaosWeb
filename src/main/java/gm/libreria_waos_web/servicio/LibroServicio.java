@@ -74,6 +74,14 @@ public class LibroServicio implements ILibroServicio {
     }
 
     @Override
+    @Transactional
+    public void eliminarLibroWeb(Libro libro) {
+        String titulo = libro.getTitulo();
+        libroRepositorio.delete(libro);
+        logger.info("\nEl libro '" + titulo + "' ha sido eliminado con éxito.");
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public void listarMasVendidos() {
         logger.info(NL + "--- Libros Más Vendidos ---" + NL);

@@ -7,6 +7,7 @@ public interface ILibroServicio {
     void listarLibros();
     List<Libro> listarLibrosParaWeb();
     void guardarLibroWeb(Libro libro);
+    void eliminarLibroWeb(Libro libro);
     void listarMasVendidos();
     void listarPorNombre();
     void buscarLibroPorId();

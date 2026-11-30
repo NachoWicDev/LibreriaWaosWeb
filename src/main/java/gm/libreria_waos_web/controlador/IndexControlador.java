@@ -82,7 +82,7 @@ public class IndexControlador implements Serializable {
 
             // 3. Limpiar el formulario.
             this.libroSeleccionado = new Libro();
-            this.idAutorSeleccionado = null;
+            this.idAutorSeleccionado = 0;
 
             // 4. Mensaje de éxito opcional.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro guardado"));
@@ -104,7 +104,7 @@ public class IndexControlador implements Serializable {
         this.libros.remove(this.libroSeleccionado);
 
         // 4. Limpiar el formulario
-        this.libroSeleccionado = null;
+        this.libroSeleccionado = new Libro();
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro eliminado"));
         PrimeFaces.current().ajax().update("forma-libros:mensajes", "forma-libros:libros-tabla");
     }
