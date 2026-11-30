@@ -1,6 +1,7 @@
 package gm.libreria_waos_web.controlador;
 
 import gm.libreria_waos_web.exception.ConflictoException;
+import gm.libreria_waos_web.exception.RecursoNoEncontradoException;
 import gm.libreria_waos_web.exception.ValidacionException;
 import gm.libreria_waos_web.modelo.Autor;
 import gm.libreria_waos_web.modelo.Libro;
@@ -66,15 +67,15 @@ public class IndexControlador implements Serializable {
                 this.libroSeleccionado.setAutor(autorCompleto);
             }
 
-            // 2. Valida si el libro es nuevo para guardarlo, si ya existe, lo modifica.
+            // 2. Validar si el libro es nuevo para guardarlo, si ya existe, lo modifica.
             if (this.libroSeleccionado.getId() == null) {
                 // Guarda el libro en la BD.
                 this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro Agregado"));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro agregado correctamente"));
             } else {
                 // Edita libro existente en la BD.
                 this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro Actualizado"));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro actualizado correctamente"));
             }
 
             // 2. Recargar tabla en la web.
@@ -82,10 +83,7 @@ public class IndexControlador implements Serializable {
 
             // 3. Limpiar el formulario.
             this.libroSeleccionado = new Libro();
-            this.idAutorSeleccionado = 0;
-
-            // 4. Mensaje de éxito opcional.
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro guardado"));
+            this.idAutorSeleccionado = null;
         } catch (ValidacionException | ConflictoException e) {
             // Si hay error, el mensaje de error se muestra en el growl.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage()));
@@ -94,18 +92,32 @@ public class IndexControlador implements Serializable {
 
     public void eliminarLibro() {
         logger.info("Iniciando método eliminarLibro() desde la web...");
-        // 1. Avisar por consola que se va a eliminar un cliente.
-        logger.info("Libro a Eliminar: " + this.libroSeleccionado);
+        try {
+            // 1. Guardar el título para el mensaje antes de eliminar
+            String tituloEliminado = this.libroSeleccionado.getTitulo();
 
-        // 2. Eliminar cliente de la BD.
-        this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
+            // 2. Eliminar cliente de la BD.
+            this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
 
-        // 3. Eliminar el registro de la lista de libros.
-        this.libros.remove(this.libroSeleccionado);
+            // 3. Eliminar el registro de la lista de libros.
+            this.libros.remove(this.libroSeleccionado);
 
-        // 4. Limpiar el formulario
-        this.libroSeleccionado = new Libro();
-        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro eliminado"));
-        PrimeFaces.current().ajax().update("forma-libros:mensajes", "forma-libros:libros-tabla");
+            // 4. Limpiar el formulario
+            this.libroSeleccionado = new Libro();
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro eliminado"));
+            PrimeFaces.current().ajax().update("forma-libros:mensajes", "forma-libros:libros-tabla");
+
+            // 5. Mensaje de éxito.
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO,
+                    "Éxito", "El libro '" + tituloEliminado + "' fue eliminado"));
+        } catch (RecursoNoEncontradoException e) {
+            // Si el libro no existe
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Atención", e.getMessage()));
+        } catch (Exception e) {
+            // Para errores genéricos
+            logger.error("Error al eliminar el libro"); // Para guardar Stacktrace
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "Error", "No se pudo eliminar el libro. Contacte al administrador"));
+        }
     }
 }
