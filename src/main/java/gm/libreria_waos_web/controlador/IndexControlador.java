@@ -99,13 +99,11 @@ public class IndexControlador implements Serializable {
             // 2. Eliminar cliente de la BD.
             this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
 
-            // 3. Eliminar el registro de la lista de libros.
-            this.libros.remove(this.libroSeleccionado);
+            // 3. Recargar tabla.
+            cargarDatos();
 
             // 4. Limpiar el formulario
             this.libroSeleccionado = new Libro();
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Libro eliminado"));
-            PrimeFaces.current().ajax().update("forma-libros:mensajes", "forma-libros:libros-tabla");
 
             // 5. Mensaje de éxito.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO,
