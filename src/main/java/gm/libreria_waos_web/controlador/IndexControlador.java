@@ -71,11 +71,11 @@ public class IndexControlador implements Serializable {
             if (this.libroSeleccionado.getId() == null) {
                 // Guarda el libro en la BD.
                 this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro agregado correctamente"));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Agregado", "Libro agregado correctamente"));
             } else {
                 // Edita libro existente en la BD.
                 this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Libro actualizado correctamente"));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Modificado", "Libro actualizado correctamente"));
             }
 
             // 2. Recargar tabla en la web.
@@ -107,7 +107,7 @@ public class IndexControlador implements Serializable {
 
             // 5. Mensaje de éxito.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO,
-                    "Éxito", "El libro '" + tituloEliminado + "' fue eliminado"));
+                    "Libro Eliminado", "El libro '" + tituloEliminado + "' fue eliminado"));
         } catch (RecursoNoEncontradoException e) {
             // Si el libro no existe
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Atención", e.getMessage()));
