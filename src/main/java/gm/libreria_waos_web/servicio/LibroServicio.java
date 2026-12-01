@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static gm.libreria_waos_web.util.ConsolaUtil.*;
-
 @Service
 public class LibroServicio implements ILibroServicio {
     @Autowired
