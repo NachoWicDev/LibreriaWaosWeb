@@ -16,7 +16,7 @@
                     <div class="card">
                         <p:menubar>
                             <p:menuitem value="Inicio" icon="pi pi-fw pi-user"
-                                        update=":forma-libros:libros-tabla" actionListener="#{indexControlador.cargarDatos}"/>
+                                        update=":forma-libros:libros-tabla" actionListener="#{indexControlador.cargarDatosLibros}"/>
                             <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus" action="#{indexControlador.agregarLibro}"
                                         update=":forma-modal:modal-libro" oncomplete="PF('ventanaModalLibro').show()"/>
                         </p:menubar>

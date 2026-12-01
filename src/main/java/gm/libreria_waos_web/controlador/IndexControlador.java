@@ -38,17 +38,52 @@ public class IndexControlador implements Serializable {
     private static final Logger logger = LoggerFactory.getLogger(IndexControlador.class);
     private Libro libroSeleccionado = new Libro(); // Inicializado para evitar NullPointerException
     private Integer idAutorSeleccionado = null;
+    private String tablaSeleccionada = "libros"; // "libros" o "autores"
+    private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias"
+
+    public void cambiarTabla() {
+        if ("autores".equals(tablaSeleccionada)) {
+            cargarDatosAutores();
+        } else {
+            cargarDatosLibros(); // recarga la lista de libros
+        }
+    }
+
+    public void ordenarTabla() {
+        if ("autores".equals(tablaSeleccionada)) {
+            // Lógica de ordenamiento de Autores, WIP.
+        } else {
+            // Lógica de ordenamiento de Libros
+            switch (ordenSeleccionado) {
+                /*
+                case "id" -> this.libros = libroServicio.listarLibrosPorId(); // WIP
+                case "titulo" -> this.libros = libroServicio.listarLibrosPorTitulo(); // WIP
+                case "ventas" -> this.libros = libroServicio.listarLibrosPorVentas(); // WIP
+                case "existencias" -> this.libros = libroServicio.listarLibrosPorExistencias(); // WIP
+                case "autor" -> this.libros = libroServicio.listarLibrosPorAutor(); // WIP
+
+                 */
+            }
+        }
+    }
 
     @PostConstruct
     public void init() {
-        cargarDatos();
+        cargarDatosLibros();
         this.autores = autorServicio.listarAutoresParaWeb();
     }
 
-    public void cargarDatos() {
+    public void cargarDatosLibros() {
         this.libros = this.libroServicio.listarLibrosParaWeb();
         for (Libro libro : this.libros) {
             logger.info(libro.toString());
+        }
+    }
+
+    public void cargarDatosAutores() {
+        this.autores = autorServicio.listarAutoresParaWeb();
+        for (Autor autor : this.autores) {
+            logger.info(autor.toString());
         }
     }
 
@@ -79,7 +114,7 @@ public class IndexControlador implements Serializable {
             }
 
             // 2. Recargar tabla en la web.
-            cargarDatos();
+            cargarDatosLibros();
 
             // 3. Limpiar el formulario.
             this.libroSeleccionado = new Libro();
@@ -100,7 +135,7 @@ public class IndexControlador implements Serializable {
             this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
 
             // 3. Recargar tabla.
-            cargarDatos();
+            cargarDatosLibros();
 
             // 4. Limpiar el formulario
             this.libroSeleccionado = new Libro();
