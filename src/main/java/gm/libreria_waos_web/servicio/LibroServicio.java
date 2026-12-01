@@ -1,5 +1,7 @@
 package gm.libreria_waos_web.servicio;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import gm.libreria_waos_web.exception.ConflictoException;
 import gm.libreria_waos_web.exception.ValidacionException;
 import gm.libreria_waos_web.modelo.Libro;
@@ -8,6 +10,7 @@ import gm.libreria_waos_web.repositorio.LibroRepositorio;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -20,6 +23,8 @@ public class LibroServicio implements ILibroServicio {
 
     @Autowired
     private AutorRepositorio autorRepositorio;
+
+    private static final Logger logger = LoggerFactory.getLogger(LibroServicio.class);
 
     @Override
     @Transactional(readOnly = true)
@@ -47,7 +52,7 @@ public class LibroServicio implements ILibroServicio {
 
         // 4. Guardar en la Base de Datos.
         libroRepositorio.save(libro);
-        System.out.println("Libro guardado desde la Web: \n" + libro.toString());
+        logger.info("Libro guardado desde la Web: \n" + libro.toString());
     }
 
     @Override
@@ -55,7 +60,7 @@ public class LibroServicio implements ILibroServicio {
     public void eliminarLibroWeb(Libro libro) {
         String titulo = libro.getTitulo();
         libroRepositorio.delete(libro);
-        System.out.println("El libro '" + titulo + "' ha sido eliminado con éxito.");
+        logger.info("El libro '" + titulo + "' ha sido eliminado con éxito.");
     }
 
     @Transactional(readOnly = true)
@@ -70,8 +75,10 @@ public class LibroServicio implements ILibroServicio {
         if (titulo == null || titulo.isBlank()) throw new ValidacionException("El título es obligatorio.");
         if (titulo.trim().length() > 100) throw new ValidacionException("El título no puede pasar de 100 caracteres.");
         if (idAutor == null || idAutor <= 0) throw new ValidacionException("El ID del Autor debe ser mayor a 0.");
-        if (precio == null || precio.compareTo(BigDecimal.ZERO) < 0) throw new ValidacionException("El precio debe ser mayor o igual a 0.");
-        if (existencias == null || existencias < 0) throw new ValidacionException("El stock debe ser mayor o igual a 0.");
+        if (precio == null || precio.compareTo(BigDecimal.ZERO) < 0)
+            throw new ValidacionException("El precio debe ser mayor o igual a 0.");
+        if (existencias == null || existencias < 0)
+            throw new ValidacionException("El stock debe ser mayor o igual a 0.");
         if (ventas == null || ventas < 0) throw new ValidacionException("Las ventas deben ser igual o mayores a 0.");
         if (disponible == null) throw new ValidacionException("El valor Disponible no puede ser Nulo.");
 
