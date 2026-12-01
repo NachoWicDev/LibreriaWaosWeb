@@ -48,7 +48,7 @@ public class IndexControlador implements Serializable {
     public void cargarDatos() {
         this.libros = this.libroServicio.listarLibrosParaWeb();
         for (Libro libro : this.libros) {
-            logger.info("\n" + libro.toString());
+            logger.info(libro.toString());
         }
     }
 
