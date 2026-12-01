@@ -4,7 +4,12 @@ import gm.libreria_waos_web.modelo.Libro;
 import java.util.List;
 
 public interface ILibroServicio {
-    List<Libro> listarLibrosParaWeb();
-    void guardarLibroWeb(Libro libro);
-    void eliminarLibroWeb(Libro libro);
+    void guardarLibro(Libro libro);
+    void eliminarLibro(Libro libro);
+    List<Libro> listarLibrosPorId();
+    List<Libro> listarLibrosPorTitulo();
+    List<Libro> listarLibrosPorVentas();
+    List<Libro> listarLibrosPorExistencias();
+    List<Libro> listarLibrosPorPrecio();
+    List<Libro> listarLibrosPorAutor();
 }

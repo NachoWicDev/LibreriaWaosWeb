@@ -25,14 +25,8 @@ public class LibroServicio implements ILibroServicio {
     private static final Logger logger = LoggerFactory.getLogger(LibroServicio.class);
 
     @Override
-    @Transactional(readOnly = true)
-    public List<Libro> listarLibrosParaWeb() {
-        return libroRepositorio.findAllConAutor();
-    }
-
-    @Override
     @Transactional
-    public void guardarLibroWeb(Libro libro) {
+    public void guardarLibro(Libro libro) {
         // 1. Calcular y settear valores por defecto
         if (libro.getId() == null) {
             libro.setVentas(0);
@@ -55,10 +49,46 @@ public class LibroServicio implements ILibroServicio {
 
     @Override
     @Transactional
-    public void eliminarLibroWeb(Libro libro) {
+    public void eliminarLibro(Libro libro) {
         String titulo = libro.getTitulo();
         libroRepositorio.delete(libro);
         logger.info("El libro '" + titulo + "' ha sido eliminado con éxito.");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorId() {
+        return libroRepositorio.findAllOrderById();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorTitulo() {
+        return libroRepositorio.findAllOrderByTitulo();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorVentas() {
+        return libroRepositorio.findAllOrderByVentas();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorExistencias() {
+        return libroRepositorio.findAllOrderByExistencias();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorPrecio() {
+        return libroRepositorio.findAllOrderByPrecio();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Libro> listarLibrosPorAutor() {
+        return libroRepositorio.findAllOrderByAutor();
     }
 
     @Transactional(readOnly = true)

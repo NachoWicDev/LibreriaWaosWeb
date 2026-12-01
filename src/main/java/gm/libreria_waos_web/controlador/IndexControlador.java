@@ -55,14 +55,12 @@ public class IndexControlador implements Serializable {
         } else {
             // Lógica de ordenamiento de Libros
             switch (ordenSeleccionado) {
-                /*
-                case "id" -> this.libros = libroServicio.listarLibrosPorId(); // WIP
-                case "titulo" -> this.libros = libroServicio.listarLibrosPorTitulo(); // WIP
-                case "ventas" -> this.libros = libroServicio.listarLibrosPorVentas(); // WIP
-                case "existencias" -> this.libros = libroServicio.listarLibrosPorExistencias(); // WIP
-                case "autor" -> this.libros = libroServicio.listarLibrosPorAutor(); // WIP
-
-                 */
+                case "id" -> this.libros = libroServicio.listarLibrosPorId();
+                case "titulo" -> this.libros = libroServicio.listarLibrosPorTitulo();
+                case "ventas" -> this.libros = libroServicio.listarLibrosPorVentas();
+                case "existencias" -> this.libros = libroServicio.listarLibrosPorExistencias();
+                case "autor" -> this.libros = libroServicio.listarLibrosPorAutor();
+                case "precio" -> this.libros = libroServicio.listarLibrosPorPrecio();
             }
         }
     }
@@ -74,7 +72,7 @@ public class IndexControlador implements Serializable {
     }
 
     public void cargarDatosLibros() {
-        this.libros = this.libroServicio.listarLibrosParaWeb();
+        this.libros = this.libroServicio.listarLibrosPorId();
         for (Libro libro : this.libros) {
             logger.info(libro.toString());
         }
@@ -105,11 +103,11 @@ public class IndexControlador implements Serializable {
             // 2. Validar si el libro es nuevo para guardarlo, si ya existe, lo modifica.
             if (this.libroSeleccionado.getId() == null) {
                 // Guarda el libro en la BD.
-                this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
+                this.libroServicio.guardarLibro(this.libroSeleccionado);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Agregado", "Libro agregado correctamente"));
             } else {
                 // Edita libro existente en la BD.
-                this.libroServicio.guardarLibroWeb(this.libroSeleccionado);
+                this.libroServicio.guardarLibro(this.libroSeleccionado);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Modificado", "Libro actualizado correctamente"));
             }
 
@@ -132,7 +130,7 @@ public class IndexControlador implements Serializable {
             String tituloEliminado = this.libroSeleccionado.getTitulo();
 
             // 2. Eliminar cliente de la BD.
-            this.libroServicio.eliminarLibroWeb(this.libroSeleccionado);
+            this.libroServicio.eliminarLibro(this.libroSeleccionado);
 
             // 3. Recargar tabla.
             cargarDatosLibros();
