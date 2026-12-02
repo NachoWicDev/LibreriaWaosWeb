@@ -9,6 +9,8 @@ public interface ILibroServicio {
 
     void eliminarLibro(Libro libro);
 
+    void comprarLibroWeb(Libro libro, Integer cantidad);
+
     List<Libro> listarLibrosPorId();
 
     List<Libro> listarLibrosPorTitulo();

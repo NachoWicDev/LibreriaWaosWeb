@@ -118,6 +118,10 @@
                                                                      target="#{indexControlador.libroSeleccionado}"/>
                                         <p:resetInput target=":forma-modal:libro-ventana"/>
                                     </p:commandButton>
+                                    <p:commandButton value="Comprar" icon="pi pi-shopping-cart" process="@this" oncomplete="PF('comprarLibroVentana').show()"
+                                                     class="ui-button-success" style="margin-right: .5rem">
+                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                    </p:commandButton>
                                     <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash"
                                                      process="@this"
                                                      oncomplete="PF('eliminarLibroVentana').show()">
@@ -195,6 +199,22 @@
                             <p:commandButton value="Cancelar" icon="pi pi-times"
                                              onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary"
                                              type="button"/>
+                        </f:facet>
+                    </p:dialog>
+                    <p:dialog id="modal-comprar" header="Comprar Libro" showEffect="fade" modal="true" widgetVar="comprarLibroVentana" responsive="true">
+                        <p:outputPanel class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="cantidad" value="Cantidad a comprar:"/>
+                                <p:inputNumber id="cantidad" value="#{indexControlador.cantidadAComprar}" required="true" min="1"/>
+                                <p:message for="cantidad"/>
+                            </div>
+                        </p:outputPanel>
+                        <f:facet name="footer">
+                            <p:commandButton value="Comprar" icon="pi pi-check" process="@this, cantidad" action="#{indexControlador.comprarLibro}"
+                                             update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('comprarLibroVentana').hide()"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('comprarLibroVentana').hide()"
+                                             class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
                     <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300"

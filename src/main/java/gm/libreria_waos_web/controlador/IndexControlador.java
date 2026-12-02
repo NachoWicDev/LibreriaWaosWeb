@@ -2,6 +2,7 @@ package gm.libreria_waos_web.controlador;
 
 import gm.libreria_waos_web.exception.ConflictoException;
 import gm.libreria_waos_web.exception.RecursoNoEncontradoException;
+import gm.libreria_waos_web.exception.StockInsuficienteException;
 import gm.libreria_waos_web.exception.ValidacionException;
 import gm.libreria_waos_web.modelo.Autor;
 import gm.libreria_waos_web.modelo.Libro;
@@ -36,10 +37,34 @@ public class IndexControlador implements Serializable {
     private ILibroServicio libroServicio;
     private List<Libro> libros;
     private static final Logger logger = LoggerFactory.getLogger(IndexControlador.class);
-    private Libro libroSeleccionado = new Libro(); // Inicializado para evitar NullPointerException
+    private Libro libroSeleccionado = new Libro(); // Inicializado para evitar NullPointerException.
+    private Integer cantidadAComprar = 1; // Valor por defecto.
     private Integer idAutorSeleccionado = null;
-    private String tablaSeleccionada = "libros"; // "libros" o "autores"
-    private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias"
+    private String tablaSeleccionada = "libros"; // "libros" o "autores".
+    private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias".
+
+    public void comprarLibro() {
+        logger.info("Iniciando compra de libro...");
+        try {
+            // 1. Se procesa la compra.
+            libroServicio.comprarLibroWeb(this.libroSeleccionado, this.cantidadAComprar);
+
+            // 2. Recarga la tabla de Libros.
+            cargarDatosLibros();
+
+            // 3. Avisa al usuario si la compra fue exitosa.
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Compra Exitosa",
+                    "Se compraron " + cantidadAComprar + " unidades de '" + libroSeleccionado.getTitulo() + "'"));
+
+            // 4. Resetea el valor de cantidadAComprar
+            this.cantidadAComprar = 1;
+        } catch (StockInsuficienteException e) {
+            // Cartel específico para falta de Stock (Warn en lugar de Error)
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Existencias Insuficientes", e.getMessage()));
+        } catch (ValidacionException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage()));
+        }
+    }
 
     public void cambiarTabla() {
         this.ordenSeleccionado = "id"; // Resetea la lista.
@@ -52,7 +77,7 @@ public class IndexControlador implements Serializable {
 
     public void ordenarTabla() {
         if ("autores".equals(tablaSeleccionada)) {
-            // Lógica de ordenamiento de Autores, WIP.
+            // Lógica de ordenamiento de Autores.
             switch (ordenSeleccionado) {
                 case "id" -> this.autores = autorServicio.listarAutoresPorId();
                 case "nombre" -> this.autores = autorServicio.listarAutoresPorNombre();

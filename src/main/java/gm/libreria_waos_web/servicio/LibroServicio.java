@@ -1,5 +1,6 @@
 package gm.libreria_waos_web.servicio;
 
+import gm.libreria_waos_web.exception.StockInsuficienteException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import gm.libreria_waos_web.exception.ConflictoException;
@@ -53,6 +54,26 @@ public class LibroServicio implements ILibroServicio {
         String titulo = libro.getTitulo();
         libroRepositorio.delete(libro);
         logger.info("El libro '" + titulo + "' ha sido eliminado con éxito.");
+    }
+
+    @Override
+    @Transactional
+    public void comprarLibroWeb(Libro libro, Integer cantidad) {
+        // 1. Validar que hay Stock suficiente.
+        if (libro.getExistencias() < cantidad) {
+            throw new StockInsuficienteException("No hay suficiente Stock. Solo quedan: " + libro.getExistencias() + " unidades.");
+        }
+
+        // 2. Restar Existencias y sumar Ventas.
+        libro.setExistencias(libro.getExistencias() - cantidad);
+        libro.setVentas(libro.getVentas() + cantidad);
+
+        // 3. Actualizar disponibilidad.
+        libro.setDisponible(libro.getExistencias() > 0);
+
+        // 4. Guardar en la Base de Datos.
+        libroRepositorio.save(libro);
+        logger.info("Compra realizada: " + cantidad + " unidades de '" + libro.getTitulo() + "'");
     }
 
     @Override
