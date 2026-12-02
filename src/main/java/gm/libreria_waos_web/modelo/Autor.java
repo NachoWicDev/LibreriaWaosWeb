@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 @NoArgsConstructor // Crea constructor vacío
-@AllArgsConstructor // Crea constructor completo (no se puede elegir dejar fuera algunos argumentos del constructor), necesario para usar @Builder
+@AllArgsConstructor
+// Crea constructor completo (no se puede elegir dejar fuera algunos argumentos del constructor), necesario para usar @Builder
 @Builder // Método para crear objetos sin usar AllArgs que obliga a meter ID y causa bugs
 @EqualsAndHashCode(onlyExplicitlyIncluded = true) // Crea métodos equals y hashCode
 public class Autor {
@@ -41,7 +42,7 @@ public class Autor {
         String titulos = libros.isEmpty()
                 ? "Ninguno"
                 : libros.stream()
-                    .map(Libro::getTitulo)
+                .map(Libro::getTitulo)
                 .collect(Collectors.joining(", "));
         String nombreCorto = nombre.length() > 30 ? nombre.substring(0, 27) + "..." : nombre;
         nombreCorto = String.format("%-30s", nombreCorto);

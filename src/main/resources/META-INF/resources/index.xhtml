@@ -16,8 +16,10 @@
                     <div class="card">
                         <p:menubar>
                             <p:menuitem value="Inicio" icon="pi pi-fw pi-user"
-                                        update=":forma-libros:contenedor-tabla" actionListener="#{indexControlador.cargarDatosLibros}"/>
-                            <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus" action="#{indexControlador.agregarLibro}"
+                                        update=":forma-libros:contenedor-tabla"
+                                        actionListener="#{indexControlador.cargarDatosLibros}"/>
+                            <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus"
+                                        action="#{indexControlador.agregarLibro}"
                                         update=":forma-modal:modal-libro" oncomplete="PF('ventanaModalLibro').show()"/>
                         </p:menubar>
                         <!-- Barra de herramientas para elegir tabla y orden -->
@@ -29,7 +31,8 @@
                                     <p:selectOneMenu value="#{indexControlador.tablaSeleccionada}" style="width: 10rem">
                                         <f:selectItem itemLabel="Libros" itemValue="libros"/>
                                         <f:selectItem itemLabel="Autores" itemValue="autores"/>
-                                        <p:ajax update=":forma-libros:contenedor-tabla, :forma-libros:contenedor-orden" listener="#{indexControlador.cambiarTabla}"/>
+                                        <p:ajax update=":forma-libros:contenedor-tabla, :forma-libros:contenedor-orden"
+                                                listener="#{indexControlador.cambiarTabla}"/>
                                     </p:selectOneMenu>
                                 </div>
 
@@ -39,7 +42,8 @@
 
                                     <p:outputPanel id="contenedor-orden">
                                         <!-- Opciones de órden de Libros -->
-                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" rendered="#{indexControlador.tablaSeleccionada eq 'libros'}"
+                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}"
+                                                         rendered="#{indexControlador.tablaSeleccionada eq 'libros'}"
                                                          style="width: 10rem">
                                             <f:selectItem itemLabel="ID" itemValue="id"/>
                                             <f:selectItem itemLabel="Título" itemValue="titulo"/>
@@ -47,16 +51,19 @@
                                             <f:selectItem itemLabel="Ventas" itemValue="ventas"/>
                                             <f:selectItem itemLabel="Precio" itemValue="precio"/>
                                             <f:selectItem itemLabel="Existencias" itemValue="existencias"/>
-                                            <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
+                                            <p:ajax update=":forma-libros:contenedor-tabla"
+                                                    listener="#{indexControlador.ordenarTabla}"/>
                                         </p:selectOneMenu>
 
                                         <!-- Opciones de órden de Autores -->
-                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" rendered="#{indexControlador.tablaSeleccionada eq 'autores'}"
+                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}"
+                                                         rendered="#{indexControlador.tablaSeleccionada eq 'autores'}"
                                                          style="width: 10rem">
                                             <f:selectItem itemLabel="ID" itemValue="id"/>
                                             <f:selectItem itemLabel="Nombre" itemValue="nombre"/>
                                             <f:selectItem itemLabel="Nacionalidad" itemValue="nacionalidad"/>
-                                            <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
+                                            <p:ajax update=":forma-libros:contenedor-tabla"
+                                                    listener="#{indexControlador.ordenarTabla}"/>
                                         </p:selectOneMenu>
                                     </p:outputPanel>
                                 </div>
@@ -67,7 +74,8 @@
                     <div class="card">
                         <p:outputPanel id="contenedor-tabla">
                             <!-- TABLA DE LIBROS -->
-                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'libros'}" value="#{indexControlador.libros}"
+                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'libros'}"
+                                         value="#{indexControlador.libros}"
                                          var="libro" id="libros-tabla" widgetVar="librosTabla">
                                 <f:facet name="header">
                                     <div class="flex justify-content-center flex-wrap card-container yellow-container">
@@ -86,11 +94,13 @@
                                     <h:outputText value="#{libro.autor.nombre}"/>
                                 </p:column>
                                 <p:column headerText="Disponible">
-                                    <p:tag value="#{libro.disponible ? 'Sí' : 'No'}" severity="#{libro.disponible ? 'success' : 'danger'}"/>
+                                    <p:tag value="#{libro.disponible ? 'Sí' : 'No'}"
+                                           severity="#{libro.disponible ? 'success' : 'danger'}"/>
                                 </p:column>
                                 <p:column headerText="Precio">
                                     <h:outputText value="#{libro.precio}">
-                                        <f:convertNumber type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2"/>
+                                        <f:convertNumber type="currency" currencySymbol="$" minFractionDigits="2"
+                                                         maxFractionDigits="2"/>
                                     </h:outputText>
                                 </p:column>
                                 <p:column headerText="Ventas">
@@ -100,19 +110,25 @@
                                     <h:outputText value="#{libro.existencias}"/>
                                 </p:column>
                                 <p:column>
-                                    <p:commandButton value="Editar" icon="pi pi-pencil" update=":forma-modal:libro-ventana" process="@this"
-                                                     oncomplete="PF('ventanaModalLibro').show()" class="ui-button.primary" style="margin-right: .5rem">
-                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                    <p:commandButton value="Editar" icon="pi pi-pencil"
+                                                     update=":forma-modal:libro-ventana" process="@this"
+                                                     oncomplete="PF('ventanaModalLibro').show()"
+                                                     class="ui-button.primary" style="margin-right: .5rem">
+                                        <f:setPropertyActionListener value="#{libro}"
+                                                                     target="#{indexControlador.libroSeleccionado}"/>
                                         <p:resetInput target=":forma-modal:libro-ventana"/>
                                     </p:commandButton>
-                                    <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
+                                    <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash"
+                                                     process="@this"
                                                      oncomplete="PF('eliminarLibroVentana').show()">
-                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                        <f:setPropertyActionListener value="#{libro}"
+                                                                     target="#{indexControlador.libroSeleccionado}"/>
                                     </p:commandButton>
                                 </p:column>
                             </p:dataTable>
                             <!-- TABLA DE AUTORES -->
-                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'autores'}" value="#{indexControlador.autores}"
+                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'autores'}"
+                                         value="#{indexControlador.autores}"
                                          var="autor" id="autores-tabla">
                                 <f:facet name="header">
                                     <div class="flex justify-content-center flex-wrap card-container yellow-container">
@@ -138,44 +154,57 @@
                     </div>
                 </h:form>
                 <h:form id="forma-modal">
-                    <p:dialog id="modal-libro" header="Detalles Libro" showEffect="fade" modal="true" widgetVar="ventanaModalLibro" responsive="true">
+                    <p:dialog id="modal-libro" header="Detalles Libro" showEffect="fade" modal="true"
+                              widgetVar="ventanaModalLibro" responsive="true">
                         <p:outputPanel id="libro-ventana" class="ui-fluid">
                             <div class="field">
                                 <p:outputLabel for="titulo">Título</p:outputLabel>
-                                <p:inputText id="titulo" value="#{indexControlador.libroSeleccionado.titulo}" required="true"/>
+                                <p:inputText id="titulo" value="#{indexControlador.libroSeleccionado.titulo}"
+                                             required="true"/>
                                 <p:message for="titulo"/>
                             </div>
                             <div class="field">
                                 <p:outputLabel for="autor">Autor</p:outputLabel>
-                                <p:selectOneMenu id="autor" value="#{indexControlador.idAutorSeleccionado}" required="true">
+                                <p:selectOneMenu id="autor" value="#{indexControlador.idAutorSeleccionado}"
+                                                 required="true">
                                     <f:selectItem itemLabel="Seleccione un autor" noSelectionOption="true"/>
-                                    <f:selectItems value="#{indexControlador.autores}" var="a" itemLabel="#{a.nombre}" itemValue="#{a.id}"/>
+                                    <f:selectItems value="#{indexControlador.autores}" var="a" itemLabel="#{a.nombre}"
+                                                   itemValue="#{a.id}"/>
                                     <p:message for="autor"/>
                                 </p:selectOneMenu>
                             </div>
                             <div class="field">
                                 <p:outputLabel for="precio">Precio</p:outputLabel>
-                                <p:inputNumber id="precio" value="#{indexControlador.libroSeleccionado.precio}" required="true"/>
+                                <p:inputNumber id="precio" value="#{indexControlador.libroSeleccionado.precio}"
+                                               required="true"/>
                                 <p:message for="precio"/>
                             </div>
                             <div class="field">
                                 <p:outputLabel for="existencias">Existencias</p:outputLabel>
-                                <p:inputNumber id="existencias" value="#{indexControlador.libroSeleccionado.existencias}" required="true"/>
+                                <p:inputNumber id="existencias"
+                                               value="#{indexControlador.libroSeleccionado.existencias}"
+                                               required="true"/>
                                 <p:message for="existencias"/>
                             </div>
                         </p:outputPanel>
                         <f:facet name="footer">
-                            <p:commandButton value="Guardar" icon="pi pi-check" process="@form" action="#{indexControlador.guardarLibro}"
+                            <p:commandButton value="Guardar" icon="pi pi-check" process="@form"
+                                             action="#{indexControlador.guardarLibro}"
                                              update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('ventanaModalLibro').hide()"/>
-                            <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary" type="button"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times"
+                                             onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary"
+                                             type="button"/>
                         </f:facet>
                     </p:dialog>
-                    <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300" message="¡Eliminar el Libro?" header="Confirmar" severity="warn">
+                    <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300"
+                                     message="¡Eliminar el Libro?" header="Confirmar" severity="warn">
                         <p:commandButton value="Sí" icon="pi pi-check" process="@this"
-                                         action="#{indexControlador.eliminarLibro}" update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
+                                         action="#{indexControlador.eliminarLibro}"
+                                         update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                          oncomplete="PF('eliminarLibroVentana').hide()"/>
-                        <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times" onclick="PF('eliminarLibroVentana').hide()"/>
+                        <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times"
+                                         onclick="PF('eliminarLibroVentana').hide()"/>
                     </p:confirmDialog>
                 </h:form>
             </div>

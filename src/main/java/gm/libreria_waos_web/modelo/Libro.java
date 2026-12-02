@@ -4,14 +4,17 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.DecimalMin;
+
 import java.math.BigDecimal;
+
 import lombok.*;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor // Crea constructor vacío
-@AllArgsConstructor // Crea constructor completo (no se puede elegir dejar fuera algunos argumentos del constructor), necesario para usar @Builder
+@AllArgsConstructor
+// Crea constructor completo (no se puede elegir dejar fuera algunos argumentos del constructor), necesario para usar @Builder
 @Builder // Método para crear objetos sin usar AllArgs que obliga a meter ID y causa bugs
 @EqualsAndHashCode(onlyExplicitlyIncluded = true) // Crea métodos equals y HashCode
 public class Libro {
