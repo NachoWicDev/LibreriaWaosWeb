@@ -42,16 +42,22 @@ public class IndexControlador implements Serializable {
     private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias"
 
     public void cambiarTabla() {
+        this.ordenSeleccionado = "id"; // Resetea la lista.
         if ("autores".equals(tablaSeleccionada)) {
-            cargarDatosAutores();
+            cargarDatosAutores(); // Recarga la lista de Autores.
         } else {
-            cargarDatosLibros(); // recarga la lista de libros
+            cargarDatosLibros(); // Recarga la lista de Libros.
         }
     }
 
     public void ordenarTabla() {
         if ("autores".equals(tablaSeleccionada)) {
             // Lógica de ordenamiento de Autores, WIP.
+            switch (ordenSeleccionado) {
+                case "id" -> this.autores = autorServicio.listarAutoresPorId();
+                case "nombre" -> this.autores = autorServicio.listarAutoresPorNombre();
+                case "nacionalidad" -> this.autores = autorServicio.listarAutoresPorNacionalidad();
+            }
         } else {
             // Lógica de ordenamiento de Libros
             switch (ordenSeleccionado) {

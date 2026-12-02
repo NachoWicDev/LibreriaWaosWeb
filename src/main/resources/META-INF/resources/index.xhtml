@@ -29,22 +29,36 @@
                                     <p:selectOneMenu value="#{indexControlador.tablaSeleccionada}" style="width: 10rem">
                                         <f:selectItem itemLabel="Libros" itemValue="libros"/>
                                         <f:selectItem itemLabel="Autores" itemValue="autores"/>
-                                        <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.cambiarTabla}"/>
+                                        <p:ajax update=":forma-libros:contenedor-tabla, :forma-libros:contenedor-orden" listener="#{indexControlador.cambiarTabla}"/>
                                     </p:selectOneMenu>
                                 </div>
 
-                                <!-- Selector de Orden (solo para Libros por ahora) -->
+                                <!-- Selector de Orden Dinámico -->
                                 <div class="flex align-items-center gap-2">
                                     <p:outputLabel value="Ordenar por:" style="font-weight: bold;"/>
-                                    <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" style="width: 10rem">
-                                        <f:selectItem itemLabel="ID" itemValue="id"/>
-                                        <f:selectItem itemLabel="Título" itemValue="titulo"/>
-                                        <f:selectItem itemLabel="Autor" itemValue="autor"/>
-                                        <f:selectItem itemLabel="Ventas" itemValue="ventas"/>
-                                        <f:selectItem itemLabel="Precio" itemValue="precio"/>
-                                        <f:selectItem itemLabel="Existencias" itemValue="existencias"/>
-                                        <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
-                                    </p:selectOneMenu>
+
+                                    <p:outputPanel id="contenedor-orden">
+                                        <!-- Opciones de órden de Libros -->
+                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" rendered="#{indexControlador.tablaSeleccionada eq 'libros'}"
+                                                         style="width: 10rem">
+                                            <f:selectItem itemLabel="ID" itemValue="id"/>
+                                            <f:selectItem itemLabel="Título" itemValue="titulo"/>
+                                            <f:selectItem itemLabel="Autor" itemValue="autor"/>
+                                            <f:selectItem itemLabel="Ventas" itemValue="ventas"/>
+                                            <f:selectItem itemLabel="Precio" itemValue="precio"/>
+                                            <f:selectItem itemLabel="Existencias" itemValue="existencias"/>
+                                            <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
+                                        </p:selectOneMenu>
+
+                                        <!-- Opciones de órden de Autores -->
+                                        <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" rendered="#{indexControlador.tablaSeleccionada eq 'autores'}"
+                                                         style="width: 10rem">
+                                            <f:selectItem itemLabel="ID" itemValue="id"/>
+                                            <f:selectItem itemLabel="Nombre" itemValue="nombre"/>
+                                            <f:selectItem itemLabel="Nacionalidad" itemValue="nacionalidad"/>
+                                            <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
+                                        </p:selectOneMenu>
+                                    </p:outputPanel>
                                 </div>
                             </div>
                         </div>

@@ -11,5 +11,14 @@ public interface AutorRepositorio extends JpaRepository<Autor, Integer> {
     @Query("SELECT DISTINCT a FROM Autor a LEFT JOIN FETCH a.libros")
     List<Autor> findAllConLibros();
 
+    @Query("SELECT a FROM Autor a ORDER BY a.id")
+    List<Autor> findAllOrderById();
+
+    @Query("SELECT a FROM Autor a ORDER BY a.nombre ASC")
+    List<Autor> findAllOrderByNombre();
+
+    @Query("SELECT a FROM Autor a ORDER BY a.nacionalidad ASC")
+    List<Autor> findAllOrderByNacionalidad();
+
     boolean existsByNombreAndNacionalidad(String nombre, String nacionalidad);
 }

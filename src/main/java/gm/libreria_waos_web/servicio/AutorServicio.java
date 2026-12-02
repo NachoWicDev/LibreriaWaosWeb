@@ -26,8 +26,26 @@ public class AutorServicio implements IAutorServicio {
         return autorRepositorio.findAllConLibros();
     }
 
+    @Override
+    @Transactional(readOnly = true)
     public Autor buscarAutorPorIdWeb(Integer id) {
         return autorRepositorio.findById(id).orElse(null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Autor> listarAutoresPorId() {
+        return autorRepositorio.findAllOrderById();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Autor> listarAutoresPorNombre() {
+        return autorRepositorio.findAllOrderByNombre();
+    }
+
+    public List<Autor> listarAutoresPorNacionalidad() {
+        return autorRepositorio.findAllOrderByNacionalidad();
     }
 
     private void validarDuplicado(String nombre, String nacionalidad) {
