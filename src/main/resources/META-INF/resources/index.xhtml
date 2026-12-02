@@ -58,7 +58,7 @@
                                 <f:facet name="header">
                                     <div class="flex justify-content-center flex-wrap card-container yellow-container">
                                         <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
-                                            <h1>Librería Waos Web</h1>
+                                            <h1>Librería Waos Web - Libros</h1>
                                         </div>
                                     </div>
                                 </f:facet>
@@ -98,6 +98,28 @@
                                 </p:column>
                             </p:dataTable>
                             <!-- TABLA DE AUTORES -->
+                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'autores'}" value="#{indexControlador.autores}"
+                                         var="autor" id="autores-tabla">
+                                <f:facet name="header">
+                                    <div class="flex justify-content-center flex-wrap card-container yellow-container">
+                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
+                                            <h1>Librería Waos Web - Autores</h1>
+                                        </div>
+                                    </div>
+                                </f:facet>
+                                <p:column headerText="ID">
+                                    <h:outputText value="#{autor.id}"/>
+                                </p:column>
+                                <p:column headerText="Nombre">
+                                    <h:outputText value="#{autor.nombre}"/>
+                                </p:column>
+                                <p:column headerText="Nacionalidad">
+                                    <h:outputText value="#{autor.nacionalidad}"/>
+                                </p:column>
+                                <p:column headerText="Libros">
+                                    <h:outputText value="#{autor.libros.size()}"/>
+                                </p:column>
+                            </p:dataTable>
                         </p:outputPanel>
                     </div>
                 </h:form>
