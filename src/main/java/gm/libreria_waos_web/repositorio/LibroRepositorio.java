@@ -19,7 +19,7 @@ public interface LibroRepositorio extends JpaRepository<Libro, Integer> {
     @Query("SELECT l FROM Libro l JOIN FETCH l.autor ORDER BY l.existencias DESC")
     List<Libro> findAllOrderByExistencias();
 
-    @Query("SELECT l FROM Libro l JOIN FETCH l.autor ORDER BY l.precio DESC")
+    @Query("SELECT l FROM Libro l JOIN FETCH l.autor ORDER BY l.precio ASC")
     List<Libro> findAllOrderByPrecio();
 
     @Query("SELECT l FROM Libro l JOIN FETCH l.autor ORDER BY l.autor.nombre ASC")
