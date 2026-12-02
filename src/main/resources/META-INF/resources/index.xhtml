@@ -16,57 +16,89 @@
                     <div class="card">
                         <p:menubar>
                             <p:menuitem value="Inicio" icon="pi pi-fw pi-user"
-                                        update=":forma-libros:libros-tabla" actionListener="#{indexControlador.cargarDatosLibros}"/>
+                                        update=":forma-libros:contenedor-tabla" actionListener="#{indexControlador.cargarDatosLibros}"/>
                             <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus" action="#{indexControlador.agregarLibro}"
                                         update=":forma-modal:modal-libro" oncomplete="PF('ventanaModalLibro').show()"/>
                         </p:menubar>
+                        <!-- Barra de herramientas para elegir tabla y orden -->
+                        <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+                            <div class="flex flex-wrap align-items-center gap-3">
+                                <!-- Selector de Tabla -->
+                                <div class="flex align-items-center gap-2">
+                                    <p:outputLabel value="Mostrar:" style="font-weight:bold;"/>
+                                    <p:selectOneMenu value="#{indexControlador.tablaSeleccionada}" style="width: 10rem">
+                                        <f:selectItem itemLabel="Libros" itemValue="libros"/>
+                                        <f:selectItem itemLabel="Autores" itemValue="autores"/>
+                                        <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.cambiarTabla}"/>
+                                    </p:selectOneMenu>
+                                </div>
+
+                                <!-- Selector de Orden (solo para Libros por ahora) -->
+                                <div class="flex align-items-center gap-2">
+                                    <p:outputLabel value="Ordenar por:" style="font-weight: bold;"/>
+                                    <p:selectOneMenu value="#{indexControlador.ordenSeleccionado}" style="width: 10rem">
+                                        <f:selectItem itemLabel="ID" itemValue="id"/>
+                                        <f:selectItem itemLabel="Título" itemValue="titulo"/>
+                                        <f:selectItem itemLabel="Autor" itemValue="autor"/>
+                                        <f:selectItem itemLabel="Ventas" itemValue="ventas"/>
+                                        <f:selectItem itemLabel="Precio" itemValue="precio"/>
+                                        <f:selectItem itemLabel="Existencias" itemValue="existencias"/>
+                                        <p:ajax update=":forma-libros:contenedor-tabla" listener="#{indexControlador.ordenarTabla}"/>
+                                    </p:selectOneMenu>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <!-- Data Dable -->
                     <div class="card">
-                        <p:dataTable value="#{indexControlador.libros}" var="libro" id="libros-tabla"
-                                        widgetVar="librosTabla">
-                            <f:facet name="header">
-                                <div class="flex justify-content-center flex-wrap card-container yellow-container">
-                                    <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
-                                        <h1>Librería Waos Web</h1>
+                        <p:outputPanel id="contenedor-tabla">
+                            <!-- TABLA DE LIBROS -->
+                            <p:dataTable rendered="#{indexControlador.tablaSeleccionada eq 'libros'}" value="#{indexControlador.libros}"
+                                         var="libro" id="libros-tabla" widgetVar="librosTabla">
+                                <f:facet name="header">
+                                    <div class="flex justify-content-center flex-wrap card-container yellow-container">
+                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
+                                            <h1>Librería Waos Web</h1>
+                                        </div>
                                     </div>
-                                </div>
-                            </f:facet>
-                            <p:column headerText="Id">
-                                <h:outputText value="#{libro.id}"/>
-                            </p:column>
-                            <p:column headerText="Título">
-                                <h:outputText value="#{libro.titulo}"/>
-                            </p:column>
-                            <p:column headerText="Autor">
-                                <h:outputText value="#{libro.autor.nombre}"/>
-                            </p:column>
-                            <p:column headerText="Disponible">
-                                <p:tag value="#{libro.disponible ? 'Sí' : 'No'}" severity="#{libro.disponible ? 'success' : 'danger'}"/>
-                            </p:column>
-                            <p:column headerText="Precio">
-                                <h:outputText value="#{libro.precio}">
-                                    <f:convertNumber type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2"/>
-                                </h:outputText>
-                            </p:column>
-                            <p:column headerText="Ventas">
-                                <h:outputText value="#{libro.ventas}"/>
-                            </p:column>
-                            <p:column headerText="Existencias">
-                                <h:outputText value="#{libro.existencias}"/>
-                            </p:column>
-                            <p:column>
-                                <p:commandButton value="Editar" icon="pi pi-pencil" update=":forma-modal:libro-ventana" process="@this"
-                                                 oncomplete="PF('ventanaModalLibro').show()" class="ui-button.primary" style="margin-right: .5rem">
-                                    <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
-                                    <p:resetInput target=":forma-modal:libro-ventana"/>
-                                </p:commandButton>
-                                <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
-                                                 oncomplete="PF('eliminarLibroVentana').show()">
-                                    <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
-                                </p:commandButton>
-                            </p:column>
-                        </p:dataTable>
+                                </f:facet>
+                                <p:column headerText="Id">
+                                    <h:outputText value="#{libro.id}"/>
+                                </p:column>
+                                <p:column headerText="Título">
+                                    <h:outputText value="#{libro.titulo}"/>
+                                </p:column>
+                                <p:column headerText="Autor">
+                                    <h:outputText value="#{libro.autor.nombre}"/>
+                                </p:column>
+                                <p:column headerText="Disponible">
+                                    <p:tag value="#{libro.disponible ? 'Sí' : 'No'}" severity="#{libro.disponible ? 'success' : 'danger'}"/>
+                                </p:column>
+                                <p:column headerText="Precio">
+                                    <h:outputText value="#{libro.precio}">
+                                        <f:convertNumber type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2"/>
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Ventas">
+                                    <h:outputText value="#{libro.ventas}"/>
+                                </p:column>
+                                <p:column headerText="Existencias">
+                                    <h:outputText value="#{libro.existencias}"/>
+                                </p:column>
+                                <p:column>
+                                    <p:commandButton value="Editar" icon="pi pi-pencil" update=":forma-modal:libro-ventana" process="@this"
+                                                     oncomplete="PF('ventanaModalLibro').show()" class="ui-button.primary" style="margin-right: .5rem">
+                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                        <p:resetInput target=":forma-modal:libro-ventana"/>
+                                    </p:commandButton>
+                                    <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
+                                                     oncomplete="PF('eliminarLibroVentana').show()">
+                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                    </p:commandButton>
+                                </p:column>
+                            </p:dataTable>
+                            <!-- TABLA DE AUTORES -->
+                        </p:outputPanel>
                     </div>
                 </h:form>
                 <h:form id="forma-modal">
@@ -98,14 +130,14 @@
                         </p:outputPanel>
                         <f:facet name="footer">
                             <p:commandButton value="Guardar" icon="pi pi-check" process="@form" action="#{indexControlador.guardarLibro}"
-                                             update=":forma-libros:libros-tabla, :forma-libros:mensajes"
+                                             update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('ventanaModalLibro').hide()"/>
                             <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
                     <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300" message="¡Eliminar el Libro?" header="Confirmar" severity="warn">
                         <p:commandButton value="Sí" icon="pi pi-check" process="@this"
-                                         action="#{indexControlador.eliminarLibro}" update=":forma-libros:libros-tabla, :forma-libros:mensajes"
+                                         action="#{indexControlador.eliminarLibro}" update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                          oncomplete="PF('eliminarLibroVentana').hide()"/>
                         <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times" onclick="PF('eliminarLibroVentana').hide()"/>
                     </p:confirmDialog>
