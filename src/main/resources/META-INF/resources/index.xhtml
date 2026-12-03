@@ -211,8 +211,8 @@
                             <p:commandButton value="Guardar" icon="pi pi-check" process="@this, titulo, autor, precio, existencias"
                                              action="#{indexControlador.guardarLibro}"
                                              update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
-                                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('ventanaModalLibro').hide()"/>
-                            <p:commandButton value="Cancelar" icon="pi pi-times"
+                                             oncomplete="PF('ventanaModalLibro').hide()"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" actionListener="#{indexControlador.resetearLibro}"
                                              onclick="PF('ventanaModalLibro').hide()" class="ui-button-secondary"
                                              type="button"/>
                         </f:facet>
@@ -229,8 +229,8 @@
                             <p:commandButton value="Comprar" icon="pi pi-check" process="@this, cantidad" action="#{indexControlador.comprarLibro}"
                                              update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('comprarLibroVentana').hide()"/>
-                            <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('comprarLibroVentana').hide()"
-                                             class="ui-button-secondary" type="button"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" actionListener="#{indexControlador.resetearLibro}"
+                                             onclick="PF('comprarLibroVentana').hide()" class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
                     <p:dialog id="modal-recargar" header="Recargar Stock" showEffect="fade" modal="true" widgetVar="recargarStockVentana" responsive="true">
@@ -245,7 +245,8 @@
                             <p:commandButton value="Recargar" icon="pi pi-check" process="@this, cantidad-recargar" action="#{indexControlador.recargarStock}"
                                              update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('recargarStockVentana').hide()"/>
-                            <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('recargarStockVentana').hide()" class="ui-button-secondary" type="button"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" actionListener="#{indexControlador.resetearLibro}"
+                                             onclick="PF('recargarStockVentana').hide()" class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
                     <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300"
@@ -257,7 +258,7 @@
                         <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times"
                                          onclick="PF('eliminarLibroVentana').hide()"/>
                     </p:confirmDialog>
-                    <!-- Modales de Libro -->
+                    <!-- Modales de Autor -->
                     <p:dialog id="modal-autor" header="#{indexControlador.modoEdicionAutor ? 'Editar Autor' : 'Nuevo Autor'}" showEffect="fade" modal="true"
                               widgetVar="ventanaModalAutor" responsive="true">
                         <p:outputPanel class="ui-fluid">
@@ -283,6 +284,8 @@
                     <p:confirmDialog widgetVar="eliminarAutorVentana" showEffect="fade" wide="300" message="¿Eliminar el Autor?" header="Confirmar" severity="warn">
                         <p:commandButton value="Sí" icon="pi pi-check" process="@this" action="#{indexControlador.eliminarAutor}"
                                          update=":forma-libros:contenedor-tabla, :forma-libros:mensajes" oncomplete="PF('eliminarAutorVentana').hide()"/>
+                        <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times"
+                                         onclick="PF('eliminarAutorVentana').hide()"/>
                     </p:confirmDialog>
                 </h:form>
             </div>

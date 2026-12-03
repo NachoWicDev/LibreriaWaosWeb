@@ -48,6 +48,12 @@ public class IndexControlador implements Serializable {
     private String tablaSeleccionada = "libros"; // "libros" o "autores".
     private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias".
 
+    public void resetearLibro() {
+        logger.info("Reseteando formulario de Libro...");
+        this.libroSeleccionado = new Libro();
+        this.idAutorSeleccionado = null;
+    }
+
     public void resetearAutor() {
         logger.info("Reseteando formulario de Autor...");
         this.autorSeleccionado = new Autor();
