@@ -39,9 +39,30 @@ public class IndexControlador implements Serializable {
     private static final Logger logger = LoggerFactory.getLogger(IndexControlador.class);
     private Libro libroSeleccionado = new Libro(); // Inicializado para evitar NullPointerException.
     private Integer cantidadAComprar = 1; // Valor por defecto.
-    private Integer idAutorSeleccionado = null;
+    private Integer cantidadARecargar = 1; // Valor por defecto.
+    private Integer idAutorSeleccionado = null; // Valor por defecto.
     private String tablaSeleccionada = "libros"; // "libros" o "autores".
     private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias".
+
+    public void recargarStock() {
+        logger.info("Iniciando recarga de Stock...");
+        try {
+            // 1. Se procesa la recarga de Stock.
+            libroServicio.recargarStock(this.libroSeleccionado, this.cantidadARecargar);
+
+            // 2. Recarga la tabla de Libros.
+            cargarDatosLibros();
+
+            // 3. Se notifica al usuario la recarga
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Stock Recargado",
+                    "Se agregaron: " + cantidadARecargar + " unidades de '" + libroSeleccionado.getTitulo() + "'"));
+        } catch (ValidacionException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Error de validación al recargar Stock."));
+        } catch (Exception e) {
+            logger.error("Error al recargar Stock.");
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo recargar el Stock."));
+        }
+    }
 
     public void comprarLibro() {
         logger.info("Iniciando compra de libro...");

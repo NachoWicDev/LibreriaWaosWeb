@@ -122,6 +122,10 @@
                                                      class="ui-button-success" style="margin-right: .5rem">
                                         <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
                                     </p:commandButton>
+                                    <p:commandButton value="Recargar Stock" icon="pi pi-refresh" process="@this"
+                                                     oncomplete="PF('recargarStockVentana').show()" class="ui-button-warning" style="margin-right: .5rem">
+                                        <f:setPropertyActionListener value="#{libro}" target="#{indexControlador.libroSeleccionado}"/>
+                                    </p:commandButton>
                                     <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash"
                                                      process="@this"
                                                      oncomplete="PF('eliminarLibroVentana').show()">
@@ -215,6 +219,21 @@
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('comprarLibroVentana').hide()"/>
                             <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('comprarLibroVentana').hide()"
                                              class="ui-button-secondary" type="button"/>
+                        </f:facet>
+                    </p:dialog>
+                    <p:dialog id="modal-recargar" header="Recargar Stock" showEffect="fade" modal="true" widgetVar="recargarStockVentana" responsive="true">
+                        <p:outputPanel class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="cantidad-recargar" value="Cantidad a Ingresar:"/>
+                                <p:inputNumber id="cantidad-recargar" value="#{indexControlador.cantidadARecargar}" required="true" min="1"/>
+                                <p:message for="cantidad-recargar"/>
+                            </div>
+                        </p:outputPanel>
+                        <f:facet name="footer">
+                            <p:commandButton value="Recargar" icon="pi pi-check" process="@this, cantidad-recargar" action="#{indexControlador.recargarStock}"
+                                             update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('recargarStockVentana').hide()"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('recargarStockVentana').hide()" class="ui-button-secondary" type="button"/>
                         </f:facet>
                     </p:dialog>
                     <p:confirmDialog widgetVar="eliminarLibroVentana" showEffect="fade" wide="300"

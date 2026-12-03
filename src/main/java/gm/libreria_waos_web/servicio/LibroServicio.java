@@ -77,6 +77,25 @@ public class LibroServicio implements ILibroServicio {
     }
 
     @Override
+    @Transactional
+    public void recargarStock(Libro libro, Integer cantidad) {
+        // 1. Validar que la cantidad sea válida
+        if (cantidad == null || cantidad <= 0) {
+            throw new ValidacionException("La cantidad a recargar debe ser mayor a 0.");
+        }
+
+        // 2. Sumar Existencias.
+        libro.setExistencias(libro.getExistencias() + cantidad);
+
+        // 3. Actualizar disponibilidad.
+        libro.setDisponible(libro.getExistencias() > 0);
+
+        // 4. Guardar en la Base de Datos.
+        libroRepositorio.save(libro);
+        logger.info("Stock recargado: " + cantidad + " unidades de '" + libro.getTitulo() + "'");
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Libro> listarLibrosPorId() {
         return libroRepositorio.findAllOrderById();

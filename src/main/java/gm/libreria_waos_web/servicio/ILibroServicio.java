@@ -11,6 +11,8 @@ public interface ILibroServicio {
 
     void comprarLibroWeb(Libro libro, Integer cantidad);
 
+    void recargarStock(Libro libro, Integer cantidad);
+
     List<Libro> listarLibrosPorId();
 
     List<Libro> listarLibrosPorTitulo();
