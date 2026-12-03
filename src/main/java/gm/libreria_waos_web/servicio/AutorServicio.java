@@ -21,6 +21,37 @@ public class AutorServicio implements IAutorServicio {
     private static final Logger logger = LoggerFactory.getLogger(LibreriaWaosWebApplication.class);
 
     @Override
+    @Transactional
+    public void guardarAutor(Autor autor) {
+        // 1. Validación del autor
+        validarAutor(autor.getNombre(), autor.getNacionalidad());
+
+        // 2. Si es nuevo, validar duplicado
+        if (autor.getId() == null) {
+            validarDuplicado(autor.getNombre(), autor.getNacionalidad());
+        }
+
+        // 3. Guardar en la Base de Datos y hacer log.
+        autorRepositorio.save(autor);
+
+        // 4. Hacer log.
+        logger.info("Autor guardado desde la web: " + autor.getNombre());
+    }
+
+    @Override
+    @Transactional
+    public void eliminarAutor(Autor autor) {
+        // 1. Guardar el nombre del Autor para notificar su eliminación por log.
+        String nombre = autor.getNombre();
+
+        // 2. Eliminar al Autor de la Base de Datos.
+        autorRepositorio.delete(autor);
+
+        // 3. Hacer log.
+        logger.info("El Autor '" + nombre + "' ha sido eliminado con éxito.");
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Autor> listarAutoresParaWeb() {
         return autorRepositorio.findAllConLibros();
@@ -57,7 +88,6 @@ public class AutorServicio implements IAutorServicio {
 
     private void validarAutor(String nombre, String nacionalidad) {
         if (nombre == null || nombre.isBlank()) throw new ValidacionException("El Nombre es obligatorio.");
-        if (nacionalidad == null || nacionalidad.isBlank())
-            throw new ValidacionException("La Nacionalidad es obligatoria.");
+        if (nacionalidad == null || nacionalidad.isBlank()) throw new ValidacionException("La Nacionalidad es obligatoria.");
     }
 }

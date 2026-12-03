@@ -32,28 +32,98 @@ import java.util.List;
 public class IndexControlador implements Serializable {
     @Autowired
     private IAutorServicio autorServicio;
-    private List<Autor> autores;
+
     @Autowired
     private ILibroServicio libroServicio;
-    private List<Libro> libros;
+
     private static final Logger logger = LoggerFactory.getLogger(IndexControlador.class);
+    private List<Autor> autores;
+    private List<Libro> libros;
+    private Autor autorSeleccionado = new Autor(); // Inicializado para evitar NullPointerException.
     private Libro libroSeleccionado = new Libro(); // Inicializado para evitar NullPointerException.
+    private boolean modoEdicionAutor = false; // Diferenciador para modo edición o creación de Autor.
+    private Integer idAutorSeleccionado = null; // Valor por defecto.
     private Integer cantidadAComprar = 1; // Valor por defecto.
     private Integer cantidadARecargar = 1; // Valor por defecto.
-    private Integer idAutorSeleccionado = null; // Valor por defecto.
     private String tablaSeleccionada = "libros"; // "libros" o "autores".
     private String ordenSeleccionado = "id"; // "id", "titulo", "autor", "nombre", "nacionalidad", "ventas", "precio" o "existencias".
+
+    public void resetearAutor() {
+        logger.info("Reseteando formulario de Autor...");
+        this.autorSeleccionado = new Autor();
+        this.modoEdicionAutor = false;
+    }
+
+    // Método para abrir el modal de Agregar Autor.
+    public void agregarAutor() {
+        logger.info("Iniciando método agregarAutor() desde la web...");
+        this.autorSeleccionado = new Autor();
+        this.modoEdicionAutor = false;
+    }
+
+    // Método para abrir el modal de Editar Autor.
+    public void editarAutor() {
+        logger.info("Iniciando método editarAutor() desde la web...");
+        this.modoEdicionAutor = true;
+    }
+
+    // Método para guardar Autor en la Base de Datos (crear o modificar).
+    public void guardarAutor() {
+        logger.info("Iniciando método guardarAutor() desde la web...");
+        try {
+            // 1. Guardar el Autor en la Base de Datos.
+            autorServicio.guardarAutor(this.autorSeleccionado);
+
+            // 2. Recargar la tabla de Autores.
+            cargarDatosAutores();
+
+            // 3. Notificar al usuario el guardado
+            String mensaje = modoEdicionAutor ? "Autor Actualizado" : "Autor Agregado";
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, mensaje, mensaje));
+
+            // 4. Limpiar el formulario.
+            this.autorSeleccionado = new Autor();
+            this.modoEdicionAutor = false;
+        } catch (ValidacionException | ConflictoException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage()));
+        }
+    }
+
+    // Método para eliminar Autor.
+    public void eliminarAutor() {
+        logger.info("Iniciando método eliminarAutor() desde la web...");
+        try {
+            // 1. Guardar el nombre del Autor para notificar su eliminación por log.
+            String nombre = this.autorSeleccionado.getNombre();
+
+            // 2. Recargar la eliminación de la Base de Datos.
+            autorServicio.eliminarAutor(autorSeleccionado);
+
+            // 3. Recargar la tabla de Autores.
+            cargarDatosAutores();
+
+            // 4. Notificar eliminación exitosa al usuario
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Autor Eliminado", "El autor '" + nombre + "' fue eliminado."));
+
+            // 5. Resetear formulario
+            this.autorSeleccionado = new Autor();
+        } catch (ValidacionException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Error al eliminar autor."));
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage()));
+        }
+    }
 
     public void recargarStock() {
         logger.info("Iniciando recarga de Stock...");
         try {
-            // 1. Se procesa la recarga de Stock.
+            // 1. Procesar la recarga de Stock.
             libroServicio.recargarStock(this.libroSeleccionado, this.cantidadARecargar);
 
-            // 2. Recarga la tabla de Libros.
+            // 2. Recargar la tabla de Libros.
             cargarDatosLibros();
 
-            // 3. Se notifica al usuario la recarga
+            // 3. Notificar al usuario la recarga
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Stock Recargado",
                     "Se agregaron: " + cantidadARecargar + " unidades de '" + libroSeleccionado.getTitulo() + "'"));
         } catch (ValidacionException e) {
@@ -67,17 +137,17 @@ public class IndexControlador implements Serializable {
     public void comprarLibro() {
         logger.info("Iniciando compra de libro...");
         try {
-            // 1. Se procesa la compra.
+            // 1. Procesar la compra.
             libroServicio.comprarLibroWeb(this.libroSeleccionado, this.cantidadAComprar);
 
-            // 2. Recarga la tabla de Libros.
+            // 2. Recargar la tabla de Libros.
             cargarDatosLibros();
 
-            // 3. Avisa al usuario si la compra fue exitosa.
+            // 3. Avisar al usuario si la compra fue exitosa.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Compra Exitosa",
                     "Se compraron " + cantidadAComprar + " unidades de '" + libroSeleccionado.getTitulo() + "'"));
 
-            // 4. Resetea el valor de cantidadAComprar
+            // 4. Resetear el valor de cantidadAComprar
             this.cantidadAComprar = 1;
         } catch (StockInsuficienteException e) {
             // Cartel específico para falta de Stock (Warn en lugar de Error)
@@ -88,11 +158,11 @@ public class IndexControlador implements Serializable {
     }
 
     public void cambiarTabla() {
-        this.ordenSeleccionado = "id"; // Resetea la lista.
+        this.ordenSeleccionado = "id"; // Resetear la lista.
         if ("autores".equals(tablaSeleccionada)) {
-            cargarDatosAutores(); // Recarga la lista de Autores.
+            cargarDatosAutores(); // Recargar la lista de Autores.
         } else {
-            cargarDatosLibros(); // Recarga la lista de Libros.
+            cargarDatosLibros(); // Recargar la lista de Libros.
         }
     }
 
@@ -154,11 +224,11 @@ public class IndexControlador implements Serializable {
 
             // 2. Validar si el libro es nuevo para guardarlo, si ya existe, lo modifica.
             if (this.libroSeleccionado.getId() == null) {
-                // Guarda el libro en la BD.
+                // Guardar el libro en la BD.
                 this.libroServicio.guardarLibro(this.libroSeleccionado);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Agregado", "Libro agregado correctamente"));
             } else {
-                // Edita libro existente en la BD.
+                // Editar libro existente en la BD.
                 this.libroServicio.guardarLibro(this.libroSeleccionado);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Libro Modificado", "Libro actualizado correctamente"));
             }
@@ -190,7 +260,7 @@ public class IndexControlador implements Serializable {
             // 4. Limpiar el formulario
             this.libroSeleccionado = new Libro();
 
-            // 5. Mensaje de éxito.
+            // 5. Notificar éxito al usuario.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO,
                     "Libro Eliminado", "El libro '" + tituloEliminado + "' fue eliminado"));
         } catch (RecursoNoEncontradoException e) {

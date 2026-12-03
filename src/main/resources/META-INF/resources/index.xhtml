@@ -18,9 +18,10 @@
                             <p:menuitem value="Inicio" icon="pi pi-fw pi-user"
                                         update=":forma-libros:contenedor-tabla"
                                         actionListener="#{indexControlador.cargarDatosLibros}"/>
-                            <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus"
-                                        action="#{indexControlador.agregarLibro}"
-                                        update=":forma-modal:modal-libro" oncomplete="PF('ventanaModalLibro').show()"/>
+                            <p:menuitem value="Nuevo Libro" icon="pi pi-fw pi-plus" action="#{indexControlador.agregarLibro}"
+                                        update=":forma-modal:modal-libro :forma-modal" oncomplete="PF('ventanaModalLibro').show()"/>
+                            <p:menuitem value="Nuevo Autor" icon="pi pi-fw pi-user-plus" action="#{indexControlador.agregarAutor}"
+                                        update=":forma-modal:modal-autor :forma-modal" oncomplete="PF('ventanaModalAutor').show()"/>
                         </p:menubar>
                         <!-- Barra de herramientas para elegir tabla y orden -->
                         <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
@@ -157,11 +158,22 @@
                                 <p:column headerText="Libros">
                                     <h:outputText value="#{autor.libros.size()}"/>
                                 </p:column>
+                                <p:column style="width: 15%; text-align: center;">
+                                    <p:commandButton value="Editar" icon="pi pi-pencil" action="#{indexControlador.editarAutor}" oncomplete="PF('ventanaModalAutor').show()"
+                                                     class="ui-button.primary" style="margin-right: .5rem">
+                                        <f:setPropertyActionListener value="#{autor}" target="#{indexControlador.autorSeleccionado}"/>
+                                    </p:commandButton>
+                                    <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
+                                                     oncomplete="PF('eliminarAutorVentana').show()">
+                                        <f:setPropertyActionListener value="#{autor}" target="#{indexControlador.autorSeleccionado}"/>
+                                    </p:commandButton>
+                                </p:column>
                             </p:dataTable>
                         </p:outputPanel>
                     </div>
                 </h:form>
                 <h:form id="forma-modal">
+                    <!-- Modales de Libro -->
                     <p:dialog id="modal-libro" header="Detalles Libro" showEffect="fade" modal="true"
                               widgetVar="ventanaModalLibro" responsive="true">
                         <p:outputPanel id="libro-ventana" class="ui-fluid">
@@ -196,7 +208,7 @@
                             </div>
                         </p:outputPanel>
                         <f:facet name="footer">
-                            <p:commandButton value="Guardar" icon="pi pi-check" process="@form"
+                            <p:commandButton value="Guardar" icon="pi pi-check" process="@this, titulo, autor, precio, existencias"
                                              action="#{indexControlador.guardarLibro}"
                                              update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
                                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('ventanaModalLibro').hide()"/>
@@ -244,6 +256,33 @@
                                          oncomplete="PF('eliminarLibroVentana').hide()"/>
                         <p:commandButton value="No" type="Button" styleClass="ui-button-secondary" icon="pi pi-times"
                                          onclick="PF('eliminarLibroVentana').hide()"/>
+                    </p:confirmDialog>
+                    <!-- Modales de Libro -->
+                    <p:dialog id="modal-autor" header="#{indexControlador.modoEdicionAutor ? 'Editar Autor' : 'Nuevo Autor'}" showEffect="fade" modal="true"
+                              widgetVar="ventanaModalAutor" responsive="true">
+                        <p:outputPanel class="ui-fluid">
+                            <div class="field">
+                                <p:outputLabel for="nombre-autor">Nombre</p:outputLabel>
+                                <p:inputText id="nombre-autor" value="#{indexControlador.autorSeleccionado.nombre}" required="true"/>
+                                <p:message for="nombre-autor"/>
+                            </div>
+                            <div class="field">
+                                <p:outputLabel for="nacionalidad-autor">Nacionalidad</p:outputLabel>
+                                <p:inputText id="nacionalidad-autor" value="#{indexControlador.autorSeleccionado.nacionalidad}" required="true"/>
+                                <p:message for="nacionalidad-autor"/>
+                            </div>
+                        </p:outputPanel>
+                        <f:facet name="footer">
+                            <p:commandButton value="Guardar" icon="pi pi-check" process="@this, nombre-autor, nacionalidad-autor" action="#{indexControlador.guardarAutor}"
+                                             update=":forma-libros:contenedor-tabla, :forma-libros:mensajes"
+                                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('ventanaModalAutor').hide()"/>
+                            <p:commandButton value="Cancelar" icon="pi pi-times" actionListener="#{indexControlador.resetearAutor}" onclick="PF('ventanaModalAutor').hide()"
+                                             class="ui-button-secondary" type="button"/>
+                        </f:facet>
+                    </p:dialog>
+                    <p:confirmDialog widgetVar="eliminarAutorVentana" showEffect="fade" wide="300" message="¿Eliminar el Autor?" header="Confirmar" severity="warn">
+                        <p:commandButton value="Sí" icon="pi pi-check" process="@this" action="#{indexControlador.eliminarAutor}"
+                                         update=":forma-libros:contenedor-tabla, :forma-libros:mensajes" oncomplete="PF('eliminarAutorVentana').hide()"/>
                     </p:confirmDialog>
                 </h:form>
             </div>
