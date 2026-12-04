@@ -3,7 +3,7 @@
 CRUD de una Librería con interfaz web, desarrollado con **Java 21, Spring Boot 3, Spring Data JPA, JSF + PrimeFaces y MySQL**.
 Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con interfaz web, modales de compra / stock y tests automatizados.
 
-![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-green) ![Maven](https://img.shields.io/badge/Maven-3.9-blue) ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue) ![JSF](https://img.shields.io/badge/JSF-PrimeFaces-purple) ![Tests](https://img.shields.io/badge/Tests-22%2F22-brightgreen)
+![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-green) ![Maven](https://img.shields.io/badge/Maven-3.9-blue) ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue) ![JSF](https://img.shields.io/badge/JSF-PrimeFaces-purple) ![Tests](https://img.shields.io/badge/Tests-21%2F21-brightgreen)
 
 ## 🎥 Demostración en Acción
 - Listado de Libros con gestión completa desde la web
@@ -27,7 +27,7 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 - **Validaciones**: No se puede agregar un libro si el Autor no existe o si los datos son inválidos. No se puede comprar más copias de las que hay en stock.
 - **Tests Automatizados**: 22 tests con JUnit 5 + Mockito, en verde.
     - `AutorServicioTest`: 9 tests
-    - `LibroServicioTest`: 13 tests
+    - `LibroServicioTest`: 12 tests
 - **Sin Hardcode**: Las credenciales de la BD están en `application.properties`, el cual está excluido de Git mediante `.gitignore`.
 
 ## 🛠️ Stack Tecnológico
