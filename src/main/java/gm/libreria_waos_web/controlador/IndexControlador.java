@@ -27,7 +27,7 @@ import java.util.List;
 @Named("indexControlador")
 @Data
 @ViewScoped
-@ToString(exclude = "libroSeleccionado")
+@ToString(exclude = {"libroSeleccionado", "autorSeleccionado"})
 // @ViewScoped: Conserva los datos del controlador durante toda la vista actual (hasta que se recargue o cambie de página).
 public class IndexControlador implements Serializable {
     @Autowired

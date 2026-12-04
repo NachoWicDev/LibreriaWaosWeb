@@ -44,7 +44,7 @@ public class Autor {
                 : libros.stream()
                 .map(Libro::getTitulo)
                 .collect(Collectors.joining(", "));
-        String nombreCorto = nombre.length() > 30 ? nombre.substring(0, 27) + "..." : nombre;
+        String nombreCorto = nombre == null ? "Sin nombre" : nombre.length() > 30 ? nombre.substring(0, 27) + "..." : nombre;
         nombreCorto = String.format("%-30s", nombreCorto);
 
         return String.format(
