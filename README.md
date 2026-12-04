@@ -5,16 +5,6 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 
 ![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-green) ![Maven](https://img.shields.io/badge/Maven-3.9-blue) ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue) ![JSF](https://img.shields.io/badge/JSF-PrimeFaces-purple) ![Tests](https://img.shields.io/badge/Tests-21%2F21-brightgreen)
 
-## 🎥 Demostración en Acción
-- Listado de Libros con gestión completa desde la web
-  ![Listado de Libros](libreria-web-libros.png)
-
-- Comprar con cantidad a elegir
-  ![Comprar Libro](libreria-web-comprar.png)
-
-- Listado de Autores con gestión completa desde la web
-  ![Listado de Autores](libreria-web-autores.png)
-
 ## ✨ Características
 - **Arquitectura en Capas**: Separación clara entre Entidades, Repositorios (JPA), Servicios y Controladores JSF.
 - **Interfaz Web con PrimeFaces**: Tablas con paginación, diálogos modales, notificaciones y tema oscuro.
@@ -26,8 +16,8 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 - **Aplicación de BigDecimal**: Precisión en el manejo de datos de índole monetaria con `precio`.
 - **Validaciones**: No se puede agregar un libro si el Autor no existe o si los datos son inválidos. No se puede comprar más copias de las que hay en stock.
 - **Tests Automatizados**: 22 tests con JUnit 5 + Mockito, en verde.
-    - `AutorServicioTest`: 9 tests
-    - `LibroServicioTest`: 12 tests
+  - `AutorServicioTest`: 9 tests
+  - `LibroServicioTest`: 12 tests
 - **Sin Hardcode**: Las credenciales de la BD están en `application.properties`, el cual está excluido de Git mediante `.gitignore`.
 
 ## 🛠️ Stack Tecnológico
@@ -41,6 +31,46 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 | Build         | Maven 3.9                   |
 | Tests         | JUnit 5 + Mockito           |
 | Utilidades    | Lombok                      |
+
+
+## 🎥 Demostración en Acción
+### Acciones en Tabla de Libros
+- Listado de Libros con gestión completa desde la web
+  ![Listado de Libros](gifs/libreria-web-libros.png)
+
+- Ordenar Tabla de Libros
+  ![Ordenado de Libros](gifs/libreria-web-orden-libros.gif)
+
+- Crear Libro (Requiere elegir Autor existente)
+  ![Crear Libro](gifs/libreria-web-libros-nuevoLibro.gif)
+
+- Comprar Libro
+  ![Comprar Libro](gifs/libreria-web-libros-comprarLibro.gif)
+
+- Recargar Stock de Libro
+  ![Recargar Stock Libro](gifs/libreria-web-libros-restockearLibro.gif)
+
+- Modificar Libro
+  ![Modificar Libro](gifs/libreria-web-libros-editarLibro.gif)
+
+- Eliminar Libro
+  ![Eliminar Libro](gifs/libreria-web-libros-eliminarLibro.gif)
+
+- Control para evitar crear un Libro Duplicado
+  ![Crear Libro Duplicado](gifs/libreria-web-libros-libroDuplicado.gif)
+
+### Acciones en Tabla de Autores
+- Ordenar Tabla de Autores
+  ![Ordenado de Autores](gifs/libreria-web-orden-autores.gif)
+
+- Crear Autor
+  ![Crear Autor](gifs/libreria-web-autores-nuevoAutor.gif)
+
+- Modificar Autor
+  ![Editar Autor](gifs/libreria-web-autores-editarAutor.gif)
+
+- Eliminación de Autor en cascada (Los libros de dicho autor se eliminan con el mismo)
+  ![Eliminar Autor Cascada](gifs/libreria-web-autores-eliminacionEnCascada.gif)
 
 ## 🗄️ Esquema de Base de Datos
 ```sql
@@ -95,6 +125,9 @@ mvn test
 ## 📂 Estructura del Proyecto
 ```
 LibreriaWaosWeb/
+├── gifs/
+│   ├── libreria-web-libros.png
+│   └── archivos.gif # Gifs de funcionalidades
 ├── src/
 │   ├── main/
 │   │   ├── java/gm/libreria_waos_web/
