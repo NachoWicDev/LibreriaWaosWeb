@@ -44,16 +44,16 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 
 ## 🗄️ Esquema de Base de Datos
 ```sql
-CREATE DATABASE libreria_waos_v2;
-USE libreria_waos_v2;
+CREATE DATABASE IF NOT EXISTS libreria_waos_web_db;
+USE libreria_waos_web_db;
 
-CREATE TABLE autores (
+CREATE TABLE autor (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     nacionalidad VARCHAR(255)
 );
 
-CREATE TABLE libros (
+CREATE TABLE libro (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titulo VARCHAR(100) NOT NULL,
     id_autor INT NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE libros (
     ventas INT DEFAULT 0,
     existencias INT NOT NULL,
     disponible BOOLEAN,
-    FOREIGN KEY (id_autor) REFERENCES autores(id)
+    FOREIGN KEY (id_autor) REFERENCES autor(id) ON DELETE CASCADE
 );
 ```
 
