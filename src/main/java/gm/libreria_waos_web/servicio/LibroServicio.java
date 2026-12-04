@@ -32,18 +32,20 @@ public class LibroServicio implements ILibroServicio {
         if (libro.getId() == null) {
             libro.setVentas(0);
         }
-        libro.setDisponible(libro.getExistencias() != null && libro.getExistencias() > 0);
 
-        // 1. Validar datos básicos.
+        // 2. Validar datos básicos.
         validarLibro(libro.getTitulo(), libro.getAutor().getId(), libro.getPrecio(), libro.getExistencias(), libro.getVentas(), libro.getDisponible());
 
-        // 2. Validar que no esté duplicado si es nuevo.
+        // 3. Normalizar disponible según existencias
+        libro.setDisponible(libro.getExistencias() != null && libro.getExistencias() > 0);
+
+        // 4. Validar que no esté duplicado si es nuevo.
         if (libro.getId() == null) {
             validarLibroDuplicado(libro.getTitulo(), libro.getAutor().getId());
             libro.setVentas(0);
         }
 
-        // 4. Guardar en la Base de Datos.
+        // 5. Guardar en la Base de Datos.
         libroRepositorio.save(libro);
         logger.info("Libro guardado desde la Web: \n" + libro.toString());
     }
