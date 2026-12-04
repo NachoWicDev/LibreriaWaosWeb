@@ -12,6 +12,9 @@ Evolución del proyecto de consola: misma arquitectura en capas, pero ahora con 
 - Comprar con cantidad a elegir
   ![Comprar Libro](libreria-web-comprar.png)
 
+- Listado de Autores con gestión completa desde la web
+  ![Listado de Autores](libreria-web-autores.png)
+
 ## ✨ Características
 - **Arquitectura en Capas**: Separación clara entre Entidades, Repositorios (JPA), Servicios y Controladores JSF.
 - **Interfaz Web con PrimeFaces**: Tablas con paginación, diálogos modales, notificaciones y tema oscuro.
