@@ -33,11 +33,11 @@ public class LibroServicio implements ILibroServicio {
             libro.setVentas(0);
         }
 
-        // 2. Validar datos básicos.
-        validarLibro(libro.getTitulo(), libro.getAutor().getId(), libro.getPrecio(), libro.getExistencias(), libro.getVentas(), libro.getDisponible());
-
-        // 3. Normalizar disponible según existencias
+        // 2. Calcular disponibilidad
         libro.setDisponible(libro.getExistencias() != null && libro.getExistencias() > 0);
+
+        // 3. Validar datos básicos.
+        validarLibro(libro.getTitulo(), libro.getAutor().getId(), libro.getPrecio(), libro.getExistencias(), libro.getVentas(), libro.getDisponible());
 
         // 4. Validar que no esté duplicado si es nuevo.
         if (libro.getId() == null) {
