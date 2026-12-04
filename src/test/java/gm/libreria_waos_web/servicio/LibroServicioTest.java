@@ -46,7 +46,6 @@ class LibroServicioTest {
                 .precio(new BigDecimal("150.00"))
                 .existencias(10)
                 .ventas(0)
-                .disponible(true)
                 .build();
     }
 
@@ -78,13 +77,6 @@ class LibroServicioTest {
     @Test
     void guardarLibro_precioNegativo_lanzaValidacion() {
         libro.setPrecio(new BigDecimal("-5"));
-        assertThrows(ValidacionException.class, () -> libroServicio.guardarLibro(libro));
-    }
-
-    @Test
-    void guardarLibro_disponibleNoCoincide_lanzaValidacion() {
-        libro.setExistencias(10);
-        libro.setDisponible(false); // debería ser true
         assertThrows(ValidacionException.class, () -> libroServicio.guardarLibro(libro));
     }
 
