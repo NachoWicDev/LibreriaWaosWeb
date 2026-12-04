@@ -161,8 +161,8 @@
                                     <h:outputText value="#{autor.libros.size()}"/>
                                 </p:column>
                                 <p:column style="width: 15%; text-align: center;">
-                                    <p:commandButton value="Editar" icon="pi pi-pencil" action="#{indexControlador.editarAutor}" oncomplete="PF('ventanaModalAutor').show()"
-                                                     class="ui-button.primary" style="margin-right: .5rem">
+                                    <p:commandButton value="Editar" icon="pi pi-pencil" update=":forma-modal:modal-autor" action="#{indexControlador.editarAutor}"
+                                                     oncomplete="PF('ventanaModalAutor').show()" class="ui-button.primary" style="margin-right: .5rem">
                                         <f:setPropertyActionListener value="#{autor}" target="#{indexControlador.autorSeleccionado}"/>
                                     </p:commandButton>
                                     <p:commandButton value="Eliminar" class="ui-button-danger" icon="pi pi-trash" process="@this"
@@ -261,7 +261,8 @@
                                          onclick="PF('eliminarLibroVentana').hide()"/>
                     </p:confirmDialog>
                     <!-- Modales de Autor -->
-                    <p:dialog id="modal-autor" header="#{indexControlador.modoEdicionAutor ? 'Editar Autor' : 'Nuevo Autor'}" showEffect="fade" modal="true"
+                    <p:dialog id="modal-autor" header="#{indexControlador.modoEdicionAutor ? 'Editar Autor' : 'Nuevo Autor'}"
+                              showEffect="fade" modal="true"
                               widgetVar="ventanaModalAutor" responsive="true">
                         <p:outputPanel class="ui-fluid">
                             <div class="field">
