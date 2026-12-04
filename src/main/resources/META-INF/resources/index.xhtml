@@ -24,7 +24,7 @@
                                         update=":forma-modal:modal-autor :forma-modal" oncomplete="PF('ventanaModalAutor').show()"/>
                         </p:menubar>
                         <!-- Barra de herramientas para elegir tabla y orden -->
-                        <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+                        <div class="card" style="background-color: #1e293b; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
                             <div class="flex flex-wrap align-items-center gap-3">
                                 <!-- Selector de Tabla -->
                                 <div class="flex align-items-center gap-2">
@@ -80,7 +80,8 @@
                                          var="libro" id="libros-tabla" widgetVar="librosTabla">
                                 <f:facet name="header">
                                     <div class="flex justify-content-center flex-wrap card-container yellow-container">
-                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
+                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem font-bold border-round m-2"
+                                        style="background-color: #1e293b; color: white; border: 1px solid #475569;">
                                             <h1>Librería Waos Web - Libros</h1>
                                         </div>
                                     </div>
@@ -140,8 +141,9 @@
                                          value="#{indexControlador.autores}"
                                          var="autor" id="autores-tabla">
                                 <f:facet name="header">
-                                    <div class="flex justify-content-center flex-wrap card-container yellow-container">
-                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem bg-yellow-500 font-bold text-gray-900 border-round m-2">
+                                    <div class="flex justify-content-center flex-wrap card-container">
+                                        <div class="flex align-items-center justify-content-center w-30rem h-5rem font-bold border-round m-2"
+                                        style="background-color: #1e293b; color: white; border: 1px solid #475569;">
                                             <h1>Librería Waos Web - Autores</h1>
                                         </div>
                                     </div>
