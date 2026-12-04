@@ -1,9 +1,13 @@
 package gm.libreria_waos_web.servicio;
 
+import gm.libreria_waos_web.exception.ConflictoException;
+import gm.libreria_waos_web.exception.StockInsuficienteException;
+import gm.libreria_waos_web.exception.ValidacionException;
 import gm.libreria_waos_web.modelo.Autor;
 import gm.libreria_waos_web.modelo.Libro;
 import gm.libreria_waos_web.repositorio.AutorRepositorio;
 import gm.libreria_waos_web.repositorio.LibroRepositorio;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,11 +15,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class LibroServicioTest {
+class LibroServicioTest {
 
     @Mock
     private LibroRepositorio libroRepositorio;
@@ -26,102 +32,139 @@ public class LibroServicioTest {
     @InjectMocks
     private LibroServicio libroServicio;
 
-    @Test
-    void comprarLibro_DeberiaDescontarStockYSumarVentas() {
-        // 1. ARRANGE: Preparamos los datos
-        Autor autor = Autor.builder().id(1).nombre("J.K. Rowling").nacionalidad("Británica").build();
+    private Autor autor;
+    private Libro libro;
 
-        Libro libro = Libro.builder()
-                .id(1)
-                .titulo("Harry Potter")
+    @BeforeEach
+    void setUp() {
+        autor = Autor.builder().id(1).nombre("Borges").nacionalidad("Argentina").build();
+        // OJO: disponible tiene que coincidir con existencias > 0, sino tu validarLibro() tira error
+        libro = Libro.builder()
+                .id(null)
+                .titulo("El Aleph")
                 .autor(autor)
-                .precio(new BigDecimal("19.99"))
-                .existencias(5)
+                .precio(new BigDecimal("150.00"))
+                .existencias(10)
                 .ventas(0)
                 .disponible(true)
                 .build();
-
-        // 2. ACT: Ejecutamos la lógica (simulamos la compra de 2 libros)
-        // NOTA: Como no podemos llamar a comprarLibro() por el Scanner,
-        // hacemos la "matemática" que hace el método.
-        int cantidadAComprar = 2;
-        libro.setExistencias(libro.getExistencias() - cantidadAComprar);
-        libro.setVentas(libro.getVentas() + cantidadAComprar);
-        libro.setDisponible(libro.getExistencias() > 0);
-
-        // 3. ASSERT: Verificamos que los números cambiaron como esperábamos
-        assertEquals(3, libro.getExistencias(), "Las existencias deberían haber bajado a 3");
-        assertEquals(2, libro.getVentas(), "Las ventas deberían haber subido a 2");
-        assertEquals(true, libro.getDisponible(), "El libro debería seguir disponible");
     }
 
     @Test
-    void comprarLibro_CuandoNoHayStock_DeberiaSeguirNoDisponible() {
-        // 1. ARRANGE
-        Autor autor = Autor.builder().id(1).nombre("J.K. Rowling").nacionalidad("Británica").build();
+    void guardarLibro_nuevo_ok() {
+        when(libroRepositorio.existsByTituloAndAutor_Id("El Aleph", 1)).thenReturn(false);
+        when(libroRepositorio.save(any(Libro.class))).thenAnswer(i -> i.getArgument(0));
 
-        Libro libro = Libro.builder()
-                .id(1)
-                .titulo("Harry Potter")
-                .autor(autor)
-                .precio(new BigDecimal("19.99"))
-                .existencias(0) // Sin stock
-                .ventas(0)
-                .disponible(false)
-                .build();
-
-        // 2. ACT: Intentamos comprar (pero como no hay stock, no debería pasar nada)
-        int cantidadAComprar = 2;
-        if (libro.getExistencias() >= cantidadAComprar) {
-            libro.setExistencias(libro.getExistencias() - cantidadAComprar);
-            libro.setVentas(libro.getVentas() + cantidadAComprar);
-        }
-        libro.setDisponible(libro.getExistencias() > 0);
-
-        // 3. ASSERT
-        assertEquals(0, libro.getExistencias(), "Las existencias no deberían cambiar");
-        assertEquals(0, libro.getVentas(), "Las ventas no deberían cambiar");
-        assertEquals(false, libro.getDisponible(), "El libro debería estar no disponible");
+        assertDoesNotThrow(() -> libroServicio.guardarLibro(libro));
+        verify(libroRepositorio).save(libro);
+        assertEquals(0, libro.getVentas());
+        assertTrue(libro.getDisponible());
     }
 
     @Test
-    void validarLibroDuplicado_CuandoYaExiste_DeberiaLanzarExcepcion() {
-        // 1. ARRANGE: Simulamos que la BD dice que el libro YA EXISTE
-        Integer idAutor = 1;
-        String titulo = "Harry Potter";
+    void guardarLibro_duplicado_lanzaConflicto() {
+        when(libroRepositorio.existsByTituloAndAutor_Id("El Aleph", 1)).thenReturn(true);
 
-        // Le decimos al mock: "Si te preguntan por este título y autor, decí que SÍ existe"
-        // (Usamos any() o el valor exacto, pero como el método hace .trim() usamos el valor ya trimmeado)
-        org.mockito.Mockito.when(libroRepositorio.existsByTituloAndAutor_Id(titulo, idAutor))
-                .thenReturn(true);
-
-        // 2. ACT & ASSERT
-        // Verificamos que lance la excepción ConflictoException
-        org.junit.jupiter.api.Assertions.assertThrows(
-                gm.libreria_waos_web.exception.ConflictoException.class,
-                () -> libroServicio.validarLibroDuplicado(titulo, idAutor)
-        );
+        assertThrows(ConflictoException.class, () -> libroServicio.guardarLibro(libro));
+        verify(libroRepositorio, never()).save(any());
     }
 
     @Test
-    void comprarLibro_CalculaTotalCorrectamente() {
-        // 1. ARRANGE
-        Autor autor = Autor.builder().id(1).nombre("J.K. Rowling").build();
-        Libro libro = Libro.builder()
-                .id(1)
-                .titulo("Harry Potter")
-                .autor(autor)
-                .precio(new BigDecimal("15.50"))
-                .existencias(10)
-                .ventas(0)
-                .build();
+    void guardarLibro_tituloVacio_lanzaValidacion() {
+        libro.setTitulo("   ");
+        assertThrows(ValidacionException.class, () -> libroServicio.guardarLibro(libro));
+    }
 
-        int cantidadAComprar = 3;
+    @Test
+    void guardarLibro_precioNegativo_lanzaValidacion() {
+        libro.setPrecio(new BigDecimal("-5"));
+        assertThrows(ValidacionException.class, () -> libroServicio.guardarLibro(libro));
+    }
 
-        // 2. ACT: Hacemos la matemática de BigDecimal
-        BigDecimal total = libro.getPrecio().multiply(new BigDecimal(cantidadAComprar));
+    @Test
+    void guardarLibro_disponibleNoCoincide_lanzaValidacion() {
+        libro.setExistencias(10);
+        libro.setDisponible(false); // debería ser true
+        assertThrows(ValidacionException.class, () -> libroServicio.guardarLibro(libro));
+    }
 
-        // 3. ASSERT: 15.50 * 3 = 46.50
-        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("46.50"), total, "El total debería ser 46.50");
+    @Test
+    void guardarLibro_existenciasCero_poneDisponibleFalse() {
+        libro.setExistencias(0);
+        libro.setDisponible(false);
+        when(libroRepositorio.existsByTituloAndAutor_Id(anyString(), anyInt())).thenReturn(false);
+
+        libroServicio.guardarLibro(libro);
+        assertFalse(libro.getDisponible());
+    }
+
+    @Test
+    void comprarLibro_ok_restaStockYSumaVentas() {
+        libro.setId(1);
+        libro.setExistencias(10);
+        libro.setVentas(2);
+
+        libroServicio.comprarLibroWeb(libro, 3);
+
+        assertEquals(7, libro.getExistencias());
+        assertEquals(5, libro.getVentas());
+        assertTrue(libro.getDisponible());
+        verify(libroRepositorio).save(libro);
+    }
+
+    @Test
+    void comprarLibro_ultimoEjemplar_poneDisponibleFalse() {
+        libro.setExistencias(1);
+        libro.setVentas(0);
+        libroServicio.comprarLibroWeb(libro, 1);
+        assertEquals(0, libro.getExistencias());
+        assertFalse(libro.getDisponible());
+    }
+
+    @Test
+    void comprarLibro_sinStock_lanzaStockInsuficiente() {
+        libro.setExistencias(2);
+        assertThrows(StockInsuficienteException.class, () -> libroServicio.comprarLibroWeb(libro, 5));
+        verify(libroRepositorio, never()).save(any());
+    }
+
+    @Test
+    void recargarStock_ok() {
+        libro.setExistencias(0);
+        libro.setDisponible(false);
+        libroServicio.recargarStock(libro, 5);
+        assertEquals(5, libro.getExistencias());
+        assertTrue(libro.getDisponible());
+        verify(libroRepositorio).save(libro);
+    }
+
+    @Test
+    void recargarStock_cantidadInvalida_lanzaValidacion() {
+        assertThrows(ValidacionException.class, () -> libroServicio.recargarStock(libro, 0));
+        assertThrows(ValidacionException.class, () -> libroServicio.recargarStock(libro, null));
+        assertThrows(ValidacionException.class, () -> libroServicio.recargarStock(libro, -3));
+    }
+
+    @Test
+    void eliminarLibro_llamaDelete() {
+        libroServicio.eliminarLibro(libro);
+        verify(libroRepositorio).delete(libro);
+    }
+
+    @Test
+    void listarMetodos_deleganEnRepositorio() {
+        when(libroRepositorio.findAllOrderById()).thenReturn(List.of(libro));
+        when(libroRepositorio.findAllOrderByTitulo()).thenReturn(List.of(libro));
+        when(libroRepositorio.findAllOrderByVentas()).thenReturn(List.of(libro));
+        when(libroRepositorio.findAllOrderByExistencias()).thenReturn(List.of(libro));
+        when(libroRepositorio.findAllOrderByPrecio()).thenReturn(List.of(libro));
+        when(libroRepositorio.findAllOrderByAutor()).thenReturn(List.of(libro));
+
+        assertEquals(1, libroServicio.listarLibrosPorId().size());
+        assertEquals(1, libroServicio.listarLibrosPorTitulo().size());
+        assertEquals(1, libroServicio.listarLibrosPorVentas().size());
+        assertEquals(1, libroServicio.listarLibrosPorExistencias().size());
+        assertEquals(1, libroServicio.listarLibrosPorPrecio().size());
+        assertEquals(1, libroServicio.listarLibrosPorAutor().size());
     }
 }
